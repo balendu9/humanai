@@ -2,7 +2,7 @@ from flask import Flask, request, jsonify
  
 from config import Config
 from flask_sqlalchemy import SQLAlchemy
-
+from sqlalchemy import text 
 import requests 
 import json 
 import re 
@@ -77,7 +77,7 @@ def create_week():
         );
     """
 
-    db.session.execute(create_table_sql)
+    db.session.execute(text(create_table_sql))
     db.session.commit()
     print("new week added, {weekid}")
     return jsonify({'message': 'Week created', 'weekid': weekid}), 201
@@ -118,7 +118,7 @@ def submit_answer():
     VALUES (:userid, :answer, :score)
     """
 
-    db.session.execute(insert_sql,  {'userid': userid, 'answer': answer, 'score': score})
+    db.session.execute(text(insert_sql),  {'userid': userid, 'answer': answer, 'score': score})
     db.session.commit()
     print("added data to table")
     
@@ -136,7 +136,7 @@ def leaderboard(weekid):
     check_table_sql = f"""
     SELECT name FROM sqlite_master WHERE type='table' AND name=:table_name
     """
-    result = db.session.execute(check_table_sql, {'table_name': table_name}).fetchone()
+    result = db.session.execute(text(check_table_sql), {'table_name': table_name}).fetchone()
     if not result:
         return jsonify({'error': 'Invalid weekid or table does not exist'}), 404
 
@@ -144,7 +144,7 @@ def leaderboard(weekid):
     SELECT userid, score FROM {table_name}
     ORDER BY score DESC
     """
-    results = db.session.execute(query_sql).fetchall()
+    results = db.session.execute(text(query_sql)).fetchall()
 
     leaderboard = [{'userid': row['userid'], 'score': row['score']} for row in results]
 
